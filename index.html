@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><link rel="manifest" href="./manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>La Bolita Pro - Análisis Total</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-light: #334155; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; --amber: #f59e0b;
+      --purple: #a855f7; --red: #ef4444; --pink: #ec4899;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); line-height: 1.4; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; color: var(--accent); }
+    .subtitle { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); margin-bottom: 14px; }
+    .grid .card { margin-bottom: 0; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; border-bottom: 1px solid var(--card-light); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--card-light); background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 10px; }
+    button { background: var(--accent); color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: var(--card-light); color: var(--text); font-weight: 600; width: auto; margin: 0; padding: 8px 12px; font-size: 0.85rem; }
+    button.warn { background: var(--amber); color: #0f172a; padding: 5px 9px; font-size: 0.78rem; width: auto; margin: 0; }
+    button.danger { background: var(--red); color: #fff; padding: 5px 9px; font-size: 0.78rem; width: auto; margin: 0; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .actions-cell { display: flex; gap: 6px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { background: #0f172a; border: 1px solid var(--card-light); border-radius: 8px; padding: 8px 10px; text-align: center; min-width: 82px; flex: 1 1 82px; max-width: 145px; }
+    .pill .num { font-size: 1.2rem; font-weight: 800; display: block; }
+    .pill .charada { font-size: 0.72rem; color: #cbd5e1; display: block; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill .meta { font-size: 0.7rem; color: var(--muted); }
+    .pill.hot { border-color: var(--amber); } .pill.hot .num { color: var(--amber); }
+    .pill.cold { border-color: var(--accent); } .pill.cold .num { color: var(--accent); }
+    .pill.corr { border-color: var(--purple); } .pill.corr .num { color: var(--purple); }
+    .pill.pick { border-color: var(--green); } .pill.pick .num { color: var(--green); }
+    .pill.cal { border-color: var(--pink); } .pill.cal .num { color: var(--pink); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--card-light); }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--card-light); }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .charada-result { background: #0f172a; border: 1px solid var(--card-light); border-radius: 8px; padding: 10px; font-size: 0.88rem; max-height: 180px; overflow-y: auto; }
+    .charada-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1e293b; }
+    .charada-row:last-child { border-bottom: none; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { margin: 0; padding: 7px 10px; font-size: 0.82rem; background: #0f172a; color: var(--muted); border: 1px solid var(--card-light); width: auto; flex: 1 1 auto; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .pattern-box { background: #0f172a; border: 1px solid var(--card-light); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .pattern-box h3 { margin: 0 0 8px; font-size: 0.9rem; color: var(--pink); }
+    .edit-banner { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--amber); color: var(--amber); padding: 8px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px; display: none; }
+    .term-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.82rem; }
+    .term-bar-bg { flex: 1; background: #0f172a; border-radius: 4px; height: 12px; overflow: hidden; }
+    .term-bar-fill { height: 100%; background: var(--accent); }
+    #lockScreen { min-height: 92vh; display: flex; align-items: center; justify-content: center; }
+    .lock-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--card-light); border-radius: 14px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+    .code-box { background: #0f172a; border: 1px dashed var(--accent); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 1rem; color: var(--accent); text-align: center; user-select: all; margin-bottom: 8px; }
+    .err { color: var(--red); font-size: 0.85rem; margin-bottom: 10px; min-height: 1.2em; }
+    #appContent { display: none; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h1 style="margin-bottom:6px;">La Bolita Pro</h1>
+      <p class="subtitle" style="margin-bottom:14px;">Control de acceso local. Envía tu Código de Instalación para obtener tu clave.</p>
+      <label>Tu Código de Instalación</label>
+      <div id="deviceCode" class="code-box">Cargando...</div>
+      <button type="button" class="secondary" id="copyCodeBtn" style="width:100%; margin-bottom:12px;">Copiar código</button>
+      <form id="licenseForm">
+        <label for="licenseInput">Clave de Licencia</label>
+        <input type="text" id="licenseInput" placeholder="Ej: LBP-9A4F-21C8-77D0" required autocomplete="off" />
+        <div id="licenseErr" class="err"></div>
+        <button type="submit">Activar Licencia</button>
+      </form>
+      <p class="note">Nota: sin servidor, la clave embebida en JS es un filtro local, no seguridad anti-piratería estricta.</p>
+    </div>
+  </div>
+
+  <div id="appContent" class="container">
+    <div class="topbar">
+      <div>
+        <h1>La Bolita Pro</h1>
+        <p class="subtitle" style="margin:0;">Análisis completo: Fijo, Corridos, Charada, Calendario y Patrones.</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="installBtn" class="secondary" style="display:none;">Instalar App</button>
+        <button id="lockBtn" class="secondary">Bloquear</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 id="formTitle">Registrar Sorteo</h2>
+        <div id="editBanner" class="edit-banner">Editando un sorteo existente. Guarda los cambios o cancela.</div>
+        <form id="drawForm">
+          <div class="row">
+            <div><label for="fecha">Fecha</label><input type="date" id="fecha" required /></div>
+            <div>
+              <label for="turno">Turno</label>
+              <select id="turno">
+                <option value="Mediodía">Mediodía</option>
+                <option value="Noche">Noche</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div><label for="fijo">Fijo / Pick 3 (2 o 3 dígitos)</label><input type="text" id="fijo" inputmode="numeric" maxlength="3" pattern="\d{2,3}" placeholder="Ej: 749 o 49" required /></div>
+            <div><label for="corridos">Corridos / Pick 4 (4 dígitos)</label><input type="text" id="corridos" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="Ej: 9821" /></div>
+          </div>
+          <div class="row">
+            <button type="submit" id="submitBtn">Guardar sorteo</button>
+            <button type="button" class="secondary" id="cancelEditBtn" style="display:none;">Cancelar</button>
+          </div>
+        </form>
+        <div class="row" style="margin-top: 4px;">
+          <button class="secondary" type="button" id="exportBtn">Exportar JSON</button>
+          <button class="secondary" type="button" id="importBtn">Importar JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pronóstico Sugerido (Top 5)</h2>
+        <label for="metodo">Método de cálculo</label>
+        <select id="metodo">
+          <option value="mixto">Total (Atraso + Frec. + Term. + Calendario)</option>
+          <option value="atraso">Por Atraso en Fijo ("En deuda")</option>
+          <option value="caliente">Por Tendencia (Calientes General)</option>
+          <option value="corridos">Por Atraso en Corridos</option>
+          <option value="calendario">Por Coincidencias de la Fecha Elegida</option>
+        </select>
+        <div id="pronosticoList" class="pill-list" style="margin-top: 6px;"></div>
+        <p class="note">Los sorteos son aleatorios; este ranking resume estadísticamente el historial cargado.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Coincidencias de Calendario y Patrones
+        <div style="min-width:160px;"><input type="date" id="targetDate" style="margin:0; padding:6px; font-size:0.85rem;" /></div>
+      </h2>
+      <div class="grid">
+        <div class="pattern-box"><h3 id="sameDayTitle">Mismo día del mes</h3><div id="sameDayList" class="pill-list"></div></div>
+        <div class="pattern-box"><h3 id="sameDayMonthTitle">Mismo día y mes</h3><div id="sameDayMonthList" class="pill-list"></div></div>
+        <div class="pattern-box"><h3 id="sameWeekdayTitle">Mismo día de la semana</h3><div id="sameWeekdayList" class="pill-list"></div></div>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div class="pattern-box" style="margin-bottom:0;"><h3>Parejas frecuentes</h3><div id="pairsList" class="pill-list"></div></div>
+        <div class="pattern-box" style="margin-bottom:0;"><h3>Repeticiones seguidas</h3><div id="repeatList" class="pill-list"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Estadísticas
+        <select id="turnoFilter" style="width:auto; margin:0; padding:6px 10px; font-size:0.85rem;">
+          <option value="Todos">Todos los turnos</option>
+          <option value="Mediodía">Solo Mediodía</option>
+          <option value="Noche">Solo Noche</option>
+        </select>
+      </h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-mode="fijo">Solo Fijo</button>
+        <button type="button" class="tab-btn" data-mode="corridos">Solo Corridos</button>
+        <button type="button" class="tab-btn" data-mode="general">General (Fijo + Corridos)</button>
+      </div>
+      <div class="grid">
+        <div><label>Más Calientes</label><div id="hotList" class="pill-list"></div></div>
+        <div><label>Más Atrasados</label><div id="coldList" class="pill-list"></div></div>
+        <div><label>Terminaciones (0 al 9)</label><div id="termList"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Diccionario de la Charada Cubana (00 - 100)</h2>
+      <input type="text" id="charadaSearch" placeholder="Busca un número (00, 08, 23, 100) o palabra sin tildes..." />
+      <div id="charadaResult" class="charada-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Historial de Sorteos (<span id="totalDraws">0</span>)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Turno</th><th>Fijo (Charada)</th><th>Corridos (Charada)</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MASTER_SECRET = 'La_Malcriada_2026';
+    const DEVICE_KEY = 'bolita_device_id_v1';
+    const LICENSE_KEY = 'bolita_license_key_v1';
+
+    function fallbackHashHex(text) {
+      let h1 = 0x811c9dc5, h2 = 0x01000193;
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= c; h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase().repeat(4);
+    }
+
+    async function hashHex(text) {
+      if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+        const buf = new TextEncoder().encode(text);
+        const hash = await crypto.subtle.digest('SHA-256', buf);
+        return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+      return fallbackHashHex(text);
+    }
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        const bytes = new Uint8Array(4);
+        if (window.crypto && window.crypto.getRandomValues) crypto.getRandomValues(bytes);
+        else for (let i = 0; i < 4; i++) bytes[i] = Math.floor(Math.random() * 256);
+        id = 'DEV-' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    async function generateLicenseFor(deviceId) {
+      const hex = await hashHex(`${MASTER_SECRET}:${deviceId.trim().toUpperCase()}`);
+      return `LBP-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+    }
+
+    async function checkLicense() {
+      const deviceId = getOrCreateDeviceId();
+      document.getElementById('deviceCode').textContent = deviceId;
+      const savedKey = (localStorage.getItem(LICENSE_KEY) || '').trim().toUpperCase();
+      const expected = await generateLicenseFor(deviceId);
+      const ok = Boolean(savedKey && savedKey === expected);
+      document.getElementById('lockScreen').style.display = ok ? 'none' : 'flex';
+      document.getElementById('appContent').style.display = ok ? 'block' : 'none';
+      if (ok) initApp();
+    }
+
+    document.getElementById('copyCodeBtn').addEventListener('click', async () => {
+      const code = document.getElementById('deviceCode').textContent;
+      try { await navigator.clipboard.writeText(code); } catch {}
+    });
+
+    document.getElementById('licenseForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const inputKey = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const expected = await generateLicenseFor(getOrCreateDeviceId());
+      const errEl = document.getElementById('licenseErr');
+      if (inputKey === expected) {
+        localStorage.setItem(LICENSE_KEY, inputKey);
+        errEl.textContent = '';
+        await checkLicense();
+      } else {
+        errEl.textContent = 'Licencia inválida para este código de instalación.';
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      if (!confirm('¿Bloquear la aplicación en este dispositivo?')) return;
+      localStorage.removeItem(LICENSE_KEY);
+      checkLicense();
+    });
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-block';
+    });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    function localTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    let appInitialized = false;
+    function initApp() {
+      if (appInitialized) { renderAll(); return; }
+      appInitialized = true;
+
+      const CHARADA = {
+        "00":"Inodoro / Dios","01":"Caballo","02":"Mariposa","03":"Marinero","04":"Gato","05":"Monja","06":"Jicotea","07":"Caracol","08":"Muerto","09":"Elefante",
+        "10":"Pescado grande","11":"Gallo","12":"Mujer mala","13":"Pavo real","14":"Cementerio","15":"Perro","16":"Toro","17":"Luna","18":"Pescado chiquito","19":"Lombriz",
+        "20":"Gato fino","21":"Maja","22":"Sapo","23":"Vapor / Escalera","24":"Paloma","25":"Piedra fina","26":"Anguila","27":"Avispa","28":"Chivo","29":"Ratón",
+        "30":"Camarón","31":"Venado","32":"Cochino","33":"Tiñosa","34":"Mono","35":"Araña","36":"Cachimba","37":"Gallina prieta","38":"Dinero","39":"Conejo",
+        "40":"Cura","41":"Lagartija","42":"Pato","43":"Alacrán","44":"Año del cuero","45":"Tiburón","46":"Guagua","47":"Pájaro","48":"Cucaracha","49":"Borracho",
+        "50":"Policía","51":"Soldado","52":"Bicicleta","53":"Luz eléctrica","54":"Flores","55":"Cangrejo","56":"Reina","57":"Cama","58":"Adulterio","59":"Loco",
+        "60":"Sol oscuro","61":"Cañonazo","62":"Matrimonio","63":"Asesino","64":"Muerto grande","65":"Cárcel","66":"Divorcio","67":"Puñalada","68":"Cementerio grande","69":"Pozo",
+        "70":"Coco","71":"Río","72":"Ferrocarril","73":"Maleta","74":"Papalote","75":"Cine","76":"Bailarina","77":"Banderas","78":"Obispo","79":"Tren de carga",
+        "80":"Médico","81":"Teatro","82":"Madre","83":"Tragedia","84":"Ciego","85":"Reloj","86":"Convento","87":"Plátano","88":"Espejuelos","89":"Agua",
+        "90":"Viejo","91":"Tranvía","92":"Globo","93":"Revolución","94":"Machete","95":"Guerra","96":"Desafío","97":"Mosquito","98":"Piano","99":"Serrucho","100":"Inodoro / Dios"
+      };
+      const WEEKDAYS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+      const STORAGE_KEY = 'bolita_draws_v2';
+      let draws = [];
+      try {
+        draws = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bolita_draws_v1') || '[]');
+        if (!Array.isArray(draws)) draws = [];
+      } catch { draws = []; }
+
+      let activeMode = 'fijo';
+      let editingIndex = -1;
+      let editBackup = null;
+
+      const todayStr = localTodayStr();
+      document.getElementById('fecha').value = todayStr;
+      document.getElementById('targetDate').value = todayStr;
+
+      const pad2 = n => String(n).padStart(2, '0');
+      const normalizeText = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const getCharada = numStr => CHARADA[pad2(String(numStr).slice(-2))] || '—';
+      const getFijo2 = d => pad2(String(d.fijo || '00').replace(/\D/g, '').slice(-2));
+      const getCorridosArr = d => {
+        const digits = String(d.corridos || '').replace(/\D/g, '');
+        return digits.length === 4 ? [digits.slice(0, 2), digits.slice(2, 4)] : [];
+      };
+      const getDrawNumbers = d => [getFijo2(d), ...getCorridosArr(d)];
+      const parseDateParts = dateStr => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+        if (!m) return { y: 1970, m: 1, day: 1, weekday: 4 };
+        const y = +m[1], mo = +m[2], day = +m[3];
+        return { y, m: mo, day, weekday: new Date(y, mo - 1, day).getDay() };
+      };
+
+      function saveDraws() {
+        const turnoOrder = { 'Noche': 0, 'Mediodía': 1 };
+        draws.sort((a, b) => a.fecha !== b.fecha
+          ? String(b.fecha).localeCompare(String(a.fecha))
+          : (turnoOrder[a.turno] ?? 2) - (turnoOrder[b.turno] ?? 2));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(draws));
+        renderAll();
+      }
+
+      const getFilteredDraws = () => {
+        const tf = document.getElementById('turnoFilter').value;
+        return tf === 'Todos' ? draws : draws.filter(d => d.turno === tf);
+      };
+
+      function computeStats(list) {
+        const fijoCounts = Array(100).fill(0), fijoLast = Array(100).fill(-1);
+        const corrCounts = Array(100).fill(0), corrLast = Array(100).fill(-1);
+        const genCounts = Array(100).fill(0), genLast = Array(100).fill(-1);
+        const termFijo = Array(10).fill(0), termCorr = Array(10).fill(0), termGen = Array(10).fill(0);
+
+        list.forEach((d, idx) => {
+          const f = parseInt(getFijo2(d), 10);
+          fijoCounts[f]++; genCounts[f]++; termFijo[f % 10]++; termGen[f % 10]++;
+          if (fijoLast[f] === -1) fijoLast[f] = idx;
+          if (genLast[f] === -1) genLast[f] = idx;
+          getCorridosArr(d).forEach(cStr => {
+            const c = parseInt(cStr, 10);
+            corrCounts[c]++; genCounts[c]++; termCorr[c % 10]++; termGen[c % 10]++;
+            if (corrLast[c] === -1) corrLast[c] = idx;
+            if (genLast[c] === -1) genLast[c] = idx;
+          });
+        });
+
+        const makeItems = (counts, lasts) => Array.from({ length: 100 }, (_, n) => ({
+          num: pad2(n), charada: CHARADA[pad2(n)], count: counts[n],
+          delay: lasts[n] === -1 ? list.length : lasts[n], term: n % 10
+        }));
+
+        return {
+          fijo: { items: makeItems(fijoCounts, fijoLast), terms: termFijo },
+          corridos: { items: makeItems(corrCounts, corrLast), terms: termCorr },
+          general: { items: makeItems(genCounts, genLast), terms: termGen }
+        };
+      }
+
+      function computeCalendarPatterns(targetDateStr) {
+        const target = parseDateParts(targetDateStr);
+        const sameDayCounts = {}, sameDayMonthCounts = {}, sameWeekdayCounts = {}, pairsCounts = {}, repeatCounts = {};
+        let sameDayDraws = 0, sameDayMonthDraws = 0, sameWeekdayDraws = 0;
+
+        draws.forEach((d, idx) => {
+          const p = parseDateParts(d.fecha);
+          const nums = getDrawNumbers(d);
+          if (p.day === target.day) { sameDayDraws++; nums.forEach(n => sameDayCounts[n] = (sameDayCounts[n] || 0) + 1); }
+          if (p.day === target.day && p.m === target.m) { sameDayMonthDraws++; nums.forEach(n => sameDayMonthCounts[n] = (sameDayMonthCounts[n] || 0) + 1); }
+          if (p.weekday === target.weekday) { sameWeekdayDraws++; nums.forEach(n => sameWeekdayCounts[n] = (sameWeekdayCounts[n] || 0) + 1); }
+
+          const uniq = [...new Set(nums)].sort();
+          for (let i = 0; i < uniq.length; i++) {
+            for (let j = i + 1; j < uniq.length; j++) {
+              const key = `${uniq[i]}-${uniq[j]}`;
+              pairsCounts[key] = (pairsCounts[key] || 0) + 1;
+            }
+          }
+          if (idx < draws.length - 1) {
+            const prevNums = new Set(getDrawNumbers(draws[idx + 1]));
+            uniq.forEach(n => { if (prevNums.has(n)) repeatCounts[n] = (repeatCounts[n] || 0) + 1; });
+          }
+        });
+
+        const toSorted = (obj, min = 1) => Object.entries(obj).filter(([, c]) => c >= min).sort((a, b) => b[1] - a[1]);
+        return {
+          target, sameDayDraws, sameDayMonthDraws, sameWeekdayDraws,
+          sameDay: toSorted(sameDayCounts), sameDayMonth: toSorted(sameDayMonthCounts),
+          sameWeekday: toSorted(sameWeekdayCounts), pairs: toSorted(pairsCounts, 2),
+          repeats: toSorted(repeatCounts, 1), rawDayScores: sameDayCounts, rawWeekdayScores: sameWeekdayCounts
+        };
+      }
+
+      function renderPatternPills(elId, entries, emptyMsg, cls = 'cal') {
+        const el = document.getElementById(elId);
+        if (!entries.length) { el.innerHTML = `<span class="note">${escapeHtml(emptyMsg)}</span>`; return; }
+        el.innerHTML = entries.slice(0, 6).map(([k, cnt]) => {
+          const ch = k.includes('-') ? `${getCharada(k.split('-')[0])} / ${getCharada(k.split('-')[1])}` : getCharada(k);
+          return `<div class="pill ${cls}"><span class="num">${escapeHtml(k)}</span><span class="charada" title="${escapeHtml(ch)}">${escapeHtml(ch)}</span><span class="meta">${cnt}x</span></div>`;
+        }).join('');
+      }
+
+      function renderCalendarSection() {
+        const pat = computeCalendarPatterns(document.getElementById('targetDate').value || todayStr);
+        document.getElementById('sameDayTitle').textContent = `Días ${pat.target.day} (${pat.sameDayDraws} sort.)`;
+        document.getElementById('sameDayMonthTitle').textContent = `${pad2(pat.target.day)}/${pad2(pat.target.m)} (${pat.sameDayMonthDraws} sort.)`;
+        document.getElementById('sameWeekdayTitle').textContent = `${WEEKDAYS[pat.target.weekday]} (${pat.sameWeekdayDraws} sort.)`;
+        renderPatternPills('sameDayList', pat.sameDay, `Sin registros en días ${pat.target.day}.`);
+        renderPatternPills('sameDayMonthList', pat.sameDayMonth, `Sin registros en ${pad2(pat.target.day)}/${pad2(pat.target.m)}.`);
+        renderPatternPills('sameWeekdayList', pat.sameWeekday, `Sin registros los ${WEEKDAYS[pat.target.weekday]}.`);
+        renderPatternPills('pairsList', pat.pairs, 'Sin parejas repetidas (mín. 2).', 'corr');
+        renderPatternPills('repeatList', pat.repeats, 'Sin repeticiones seguidas.', 'hot');
+        return pat;
+      }
+
+      function renderPronostico(stats, pat) {
+        const container = document.getElementById('pronosticoList');
+        if (!draws.length) { container.innerHTML = '<span class="note">Registra al menos un sorteo.</span>'; return; }
+        const metodo = document.getElementById('metodo').value;
+        const { items: fijoItems } = stats.fijo;
+        const { items: corrItems } = stats.corridos;
+        const { items: genItems, terms: genTerms } = stats.general;
+        const maxDelay = Math.max(1, ...fijoItems.map(i => i.delay));
+        const maxTerm = Math.max(1, ...genTerms);
+        const maxGen = Math.max(1, ...genItems.map(i => i.count));
+        const maxDay = Math.max(1, ...Object.values(pat.rawDayScores));
+        const maxWeek = Math.max(1, ...Object.values(pat.rawWeekdayScores));
+
+        let scored;
+        if (metodo === 'atraso') scored = [...fijoItems].sort((a, b) => b.delay - a.delay);
+        else if (metodo === 'corridos') scored = [...corrItems].sort((a, b) => b.delay - a.delay);
+        else if (metodo === 'caliente') scored = [...genItems].sort((a, b) => b.count - a.count);
+        else if (metodo === 'calendario') scored = fijoItems.map(fi => ({
+          ...fi,
+          calHits: (pat.rawDayScores[fi.num] || 0) + (pat.rawWeekdayScores[fi.num] || 0),
+          score: ((pat.rawDayScores[fi.num] || 0) / maxDay) * 0.6 + ((pat.rawWeekdayScores[fi.num] || 0) / maxWeek) * 0.4
+        })).sort((a, b) => b.score - a.score);
+        else scored = fijoItems.map((fi, idx) => ({
+          ...fi,
+          score: (fi.delay / maxDelay) * 0.35 + (genTerms[fi.term] / maxTerm) * 0.2 + (genItems[idx].count / maxGen) * 0.2 +
+                 ((pat.rawDayScores[fi.num] || 0) / maxDay) * 0.15 + ((pat.rawWeekdayScores[fi.num] || 0) / maxWeek) * 0.1
+        })).sort((a, b) => b.score - a.score);
+
+        container.innerHTML = scored.slice(0, 5).map(s => {
+          const meta = metodo === 'caliente' ? `${s.count} sal.` : metodo === 'calendario' ? `Cal: ${s.calHits}x` : `Atr: ${s.delay}`;
+          return `<div class="pill pick"><span class="num">${s.num}</span><span class="charada" title="${escapeHtml(s.charada)}">${escapeHtml(s.charada)}</span><span class="meta">${meta}</span></div>`;
+        }).join('');
+      }
+
+      function renderStatsTabs(stats, filteredCount) {
+        const data = stats[activeMode];
+        const hots = [...data.items].filter(i => i.count > 0).sort((a, b) => b.count - a.count).slice(0, 6);
+        const cls = activeMode === 'corridos' ? 'corr' : 'hot';
+        document.getElementById('hotList').innerHTML = hots.length
+          ? hots.map(h => `<div class="pill ${cls}"><span class="num">${h.num}</span><span class="charada">${escapeHtml(h.charada)}</span><span class="meta">${h.count}x</span></div>`).join('')
+          : '<span class="note">Sin datos aún.</span>';
+
+        const colds = [...data.items].sort((a, b) => b.delay - a.delay).slice(0, 6);
+        document.getElementById('coldList').innerHTML = filteredCount
+          ? colds.map(c => `<div class="pill cold"><span class="num">${c.num}</span><span class="charada">${escapeHtml(c.charada)}</span><span class="meta">${c.delay} sort.</span></div>`).join('')
+          : '<span class="note">Sin datos aún.</span>';
+
+        const maxT = Math.max(1, ...data.terms);
+        document.getElementById('termList').innerHTML = data.terms.map((cnt, t) =>
+          `<div class="term-bar-wrap"><strong style="width:16px;">${t}</strong><div class="term-bar-bg"><div class="term-bar-fill" style="width:${(cnt / maxT) * 100}%"></div></div><span style="width:30px;text-align:right;color:var(--muted);">${cnt}x</span></div>`
+        ).join('');
+      }
+
+      function renderCharada(query = '') {
+        const q = normalizeText(query.trim());
+        const entries = Object.entries(CHARADA);
+        const filtered = q ? entries.filter(([k, v]) => k.includes(q) || normalizeText(v).includes(q)) : entries;
+        document.getElementById('charadaResult').innerHTML = filtered.length
+          ? filtered.map(([k, v]) => `<div class="charada-row"><strong>${k}</strong><span>${escapeHtml(v)}</span></div>`).join('')
+          : '<span class="note">No se encontraron coincidencias.</span>';
+      }
+
+      function renderAll() {
+        document.getElementById('totalDraws').textContent = draws.length;
+        const filtered = getFilteredDraws();
+        const stats = computeStats(filtered);
+        const pat = renderCalendarSection();
+        renderPronostico(stats, pat);
+        renderStatsTabs(stats, filtered.length);
+
+        const tbody = document.getElementById('historyBody');
+        if (!draws.length) { tbody.innerHTML = '<tr><td colspan="5" class="note">No hay sorteos registrados todavía.</td></tr>'; return; }
+        tbody.innerHTML = draws.map((d, idx) => {
+          const f2 = getFijo2(d), corrs = getCorridosArr(d);
+          const corrStr = corrs.length ? `${corrs[0]} (${getCharada(corrs[0])}) · ${corrs[1]} (${getCharada(corrs[1])})` : '—';
+          return `<tr><td>${escapeHtml(d.fecha)}</td><td><span class="badge">${escapeHtml(d.turno)}</span></td><td><strong>${escapeHtml(d.fijo)}</strong> → <b>${f2}</b> <span class="note">(${escapeHtml(getCharada(f2))})</span></td><td>${escapeHtml(corrStr)}</td><td class="actions-cell"><button class="warn" type="button" onclick="editDraw(${idx})">Editar</button><button class="danger" type="button" onclick="deleteDraw(${idx})">Borrar</button></td></tr>`;
+        }).join('');
+      }
+
+      window.editDraw = idx => {
+        const d = draws[idx];
+        if (!d) return;
+        editBackup = {
+          fecha: document.getElementById('fecha').value,
+          turno: document.getElementById('turno').value,
+          fijo: document.getElementById('fijo').value,
+          corridos: document.getElementById('corridos').value
+        };
+        editingIndex = idx;
+        document.getElementById('fecha').value = d.fecha;
+        document.getElementById('turno').value = d.turno;
+        document.getElementById('fijo').value = d.fijo;
+        document.getElementById('corridos').value = d.corridos || '';
+        document.getElementById('formTitle').textContent = 'Editar Sorteo';
+        document.getElementById('submitBtn').textContent = 'Actualizar';
+        document.getElementById('cancelEditBtn').style.display = 'block';
+        document.getElementById('editBanner').style.display = 'block';
+      };
+
+      function resetEditMode(restore = false) {
+        if (restore && editBackup) {
+          document.getElementById('fecha').value = editBackup.fecha || todayStr;
+          document.getElementById('turno').value = editBackup.turno || 'Mediodía';
+        }
+        editingIndex = -1;
+        editBackup = null;
+        document.getElementById('fijo').value = '';
+        document.getElementById('corridos').value = '';
+        document.getElementById('formTitle').textContent = 'Registrar Sorteo';
+        document.getElementById('submitBtn').textContent = 'Guardar sorteo';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        document.getElementById('editBanner').style.display = 'none';
+      }
+
+      window.deleteDraw = idx => {
+        if (!confirm('¿Seguro que deseas borrar este sorteo?')) return;
+        if (editingIndex === idx) resetEditMode(false);
+        draws.splice(idx, 1);
+        saveDraws();
+      };
+
+      document.getElementById('drawForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const entry = {
+          fecha: document.getElementById('fecha').value,
+          turno: document.getElementById('turno').value,
+          fijo: document.getElementById('fijo').value.trim(),
+          corridos: document.getElementById('corridos').value.trim()
+        };
+        if (editingIndex >= 0) draws[editingIndex] = entry; else draws.push(entry);
+        resetEditMode(false);
+        saveDraws();
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', () => resetEditMode(true));
+      document.getElementById('metodo').addEventListener('change', renderAll);
+      document.getElementById('targetDate').addEventListener('change', renderAll);
+      document.getElementById('turnoFilter').addEventListener('change', renderAll);
+      document.getElementById('charadaSearch').addEventListener('input', e => renderCharada(e.target.value));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeMode = btn.dataset.mode;
+        const f = getFilteredDraws();
+        renderStatsTabs(computeStats(f), f.length);
+      }));
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(draws, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `bolita_pro_respaldo_${localTodayStr()}.json`;
+        a.click(); URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+      document.getElementById('importFile').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data)) throw new Error();
+            const clean = data.filter(d => d && typeof d.fecha === 'string' && d.fijo != null);
+            if (confirm('Aceptar = Fusionar sin duplicar | Cancelar = Reemplazar todo')) {
+              const seen = new Set(draws.map(d => `${d.fecha}|${d.turno}|${d.fijo}|${d.corridos || ''}`));
+              clean.forEach(d => { const k = `${d.fecha}|${d.turno}|${d.fijo}|${d.corridos || ''}`; if (!seen.has(k)) { draws.push(d); seen.add(k); } });
+            } else draws = clean;
+            saveDraws();
+          } catch { alert('Archivo JSON inválido.'); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      renderCharada();
+      renderAll();
+    }
+
+    checkLicense();
+  </script>
+</body>
+</html>
