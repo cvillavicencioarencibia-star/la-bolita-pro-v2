@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.cvillavicencioarencibia_star.twa",
+        "sha256_cert_fingerprints": ["CC:C6:37:51:E2:AA:CE:0D:19:9D:E3:91:28:66:BC:AC:31:EC:81:54:3D:C5:9E:A4:FE:BA:35:EB:13:62:16:8C"]
+      }
+    }]
