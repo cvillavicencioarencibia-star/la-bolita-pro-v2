@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><link rel="manifest" href="./manifest.json" />
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
@@ -59,6 +59,17 @@
     .term-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.82rem; }
     .term-bar-bg { flex: 1; background: #0f172a; border-radius: 4px; height: 12px; overflow: hidden; }
     .term-bar-fill { height: 100%; background: var(--accent); }
+    .master-pick {
+      background: linear-gradient(135deg, rgba(34,197,94,0.16), rgba(56,189,248,0.12));
+      border: 1px solid var(--green); border-radius: 10px; padding: 12px; margin: 10px 0 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .master-pick .big-num { font-size: 2.2rem; font-weight: 900; color: var(--green); line-height: 1; }
+    .master-pick .info { flex: 1; }
+    .master-pick .title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .master-pick .ch { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .master-pick .why { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .master-pick .score-badge { background: var(--green); color: #0f172a; font-weight: 800; font-size: 0.9rem; padding: 6px 10px; border-radius: 8px; }
     #lockScreen { min-height: 92vh; display: flex; align-items: center; justify-content: center; }
     .lock-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--card-light); border-radius: 14px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
     .code-box { background: #0f172a; border: 1px dashed var(--accent); border-radius: 8px; padding: 10px; font-family: monospace; font-size: 1rem; color: var(--accent); text-align: center; user-select: all; margin-bottom: 8px; }
@@ -131,12 +142,13 @@
         <h2>Pronóstico Sugerido (Top 5)</h2>
         <label for="metodo">Método de cálculo</label>
         <select id="metodo">
-          <option value="mixto">Total (Atraso + Frec. + Term. + Calendario)</option>
+          <option value="consenso">Número de Números (Consenso Total)</option>
           <option value="atraso">Por Atraso en Fijo ("En deuda")</option>
           <option value="caliente">Por Tendencia (Calientes General)</option>
           <option value="corridos">Por Atraso en Corridos</option>
           <option value="calendario">Por Coincidencias de la Fecha Elegida</option>
         </select>
+        <div id="masterPickBox"></div>
         <div id="pronosticoList" class="pill-list" style="margin-top: 6px;"></div>
         <p class="note">Los sorteos son aleatorios; este ranking resume estadísticamente el historial cargado.</p>
       </div>
@@ -453,35 +465,90 @@
       }
 
       function renderPronostico(stats, pat) {
+        const masterBox = document.getElementById('masterPickBox');
         const container = document.getElementById('pronosticoList');
-        if (!draws.length) { container.innerHTML = '<span class="note">Registra al menos un sorteo.</span>'; return; }
+        if (!draws.length) {
+          masterBox.innerHTML = '';
+          container.innerHTML = '<span class="note">Registra al menos un sorteo.</span>';
+          return;
+        }
+
         const metodo = document.getElementById('metodo').value;
         const { items: fijoItems } = stats.fijo;
         const { items: corrItems } = stats.corridos;
         const { items: genItems, terms: genTerms } = stats.general;
+
+        const repMap = Object.fromEntries(pat.repeats);
+        const pairMap = {};
+        pat.pairs.forEach(([key, cnt]) => {
+          const [a, b] = key.split('-');
+          pairMap[a] = (pairMap[a] || 0) + cnt;
+          pairMap[b] = (pairMap[b] || 0) + cnt;
+        });
+
         const maxDelay = Math.max(1, ...fijoItems.map(i => i.delay));
         const maxTerm = Math.max(1, ...genTerms);
         const maxGen = Math.max(1, ...genItems.map(i => i.count));
         const maxDay = Math.max(1, ...Object.values(pat.rawDayScores));
         const maxWeek = Math.max(1, ...Object.values(pat.rawWeekdayScores));
+        const maxRep = Math.max(1, ...Object.values(repMap));
+        const maxPair = Math.max(1, ...Object.values(pairMap));
+
+        const consensus = fijoItems.map((fi, idx) => {
+          const n = fi.num;
+          const pDelay = fi.delay / maxDelay;
+          const pHot = genItems[idx].count / maxGen;
+          const pTerm = genTerms[fi.term] / maxTerm;
+          const pRep = (repMap[n] || 0) / maxRep;
+          const pPair = (pairMap[n] || 0) / maxPair;
+          const pCal = ((pat.rawDayScores[n] || 0) / maxDay) * 0.6 + ((pat.rawWeekdayScores[n] || 0) / maxWeek) * 0.4;
+
+          const score = pDelay * 0.25 + pHot * 0.20 + pRep * 0.15 + pTerm * 0.15 + pCal * 0.15 + pPair * 0.10;
+          const reasons = [];
+          if (pDelay >= 0.7) reasons.push('Atrasado');
+          if (pHot >= 0.6) reasons.push('Caliente');
+          if (pRep >= 0.5) reasons.push('Repetido');
+          if (pTerm >= 0.7) reasons.push(`Term. ${fi.term}`);
+          if (pCal >= 0.5) reasons.push('Calendario');
+          if (pPair >= 0.5) reasons.push('Pareja');
+
+          return {
+            ...fi,
+            score,
+            pct: Math.round(score * 100),
+            calHits: (pat.rawDayScores[n] || 0) + (pat.rawWeekdayScores[n] || 0),
+            reasons: reasons.length ? reasons.join(' · ') : 'Balance general'
+          };
+        }).sort((a, b) => b.score - a.score);
+
+        const top1 = consensus[0];
+        masterBox.innerHTML = `
+          <div class="master-pick">
+            <div class="big-num">${top1.num}</div>
+            <div class="info">
+              <div class="title">Número de Números (Consenso Total)</div>
+              <div class="ch">${escapeHtml(top1.charada)}</div>
+              <div class="why">${escapeHtml(top1.reasons)}</div>
+            </div>
+            <div class="score-badge">${top1.pct}%</div>
+          </div>
+        `;
 
         let scored;
         if (metodo === 'atraso') scored = [...fijoItems].sort((a, b) => b.delay - a.delay);
         else if (metodo === 'corridos') scored = [...corrItems].sort((a, b) => b.delay - a.delay);
         else if (metodo === 'caliente') scored = [...genItems].sort((a, b) => b.count - a.count);
-        else if (metodo === 'calendario') scored = fijoItems.map(fi => ({
-          ...fi,
-          calHits: (pat.rawDayScores[fi.num] || 0) + (pat.rawWeekdayScores[fi.num] || 0),
-          score: ((pat.rawDayScores[fi.num] || 0) / maxDay) * 0.6 + ((pat.rawWeekdayScores[fi.num] || 0) / maxWeek) * 0.4
-        })).sort((a, b) => b.score - a.score);
-        else scored = fijoItems.map((fi, idx) => ({
-          ...fi,
-          score: (fi.delay / maxDelay) * 0.35 + (genTerms[fi.term] / maxTerm) * 0.2 + (genItems[idx].count / maxGen) * 0.2 +
-                 ((pat.rawDayScores[fi.num] || 0) / maxDay) * 0.15 + ((pat.rawWeekdayScores[fi.num] || 0) / maxWeek) * 0.1
-        })).sort((a, b) => b.score - a.score);
+        else if (metodo === 'calendario') scored = [...consensus].sort((a, b) => b.calHits - a.calHits);
+        else scored = consensus;
 
         container.innerHTML = scored.slice(0, 5).map(s => {
-          const meta = metodo === 'caliente' ? `${s.count} sal.` : metodo === 'calendario' ? `Cal: ${s.calHits}x` : `Atr: ${s.delay}`;
+          const meta = metodo === 'caliente'
+            ? `${s.count} sal.`
+            : metodo === 'calendario'
+              ? `Cal: ${s.calHits}x`
+              : (metodo === 'consenso' || metodo === 'mixto')
+                ? `${s.pct}% cons.`
+                : `Atr: ${s.delay}`;
           return `<div class="pill pick"><span class="num">${s.num}</span><span class="charada" title="${escapeHtml(s.charada)}">${escapeHtml(s.charada)}</span><span class="meta">${meta}</span></div>`;
         }).join('');
       }
@@ -569,6 +636,7 @@
       window.deleteDraw = idx => {
         if (!confirm('¿Seguro que deseas borrar este sorteo?')) return;
         if (editingIndex === idx) resetEditMode(false);
+        else if (editingIndex > idx) editingIndex--;
         draws.splice(idx, 1);
         saveDraws();
       };
