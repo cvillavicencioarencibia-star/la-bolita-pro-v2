@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bolita-pro-v1';
+const CACHE_NAME = 'bolita-pro-v3';
 const ASSETS = [
   './',
   './index.html',
